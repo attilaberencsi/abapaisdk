@@ -1,6 +1,6 @@
 # ABAP AI SDK aka. ISLM Samples
 
-# GitHub invoice PDF validation with ISLM
+## GitHub invoice PDF validation with ISLM
 
 Demo: upload a GitHub invoice PDF in SAP GUI, let a vision capable LLM (via ISLM / ABAP GenAI SDK) read it,
 check that all mandatory elements are on the invoice and get the values back as ABAP structures that you can
@@ -8,7 +8,7 @@ compare with master data later.
 
 Package: `ZSAPDEV_ISLM_GENAI` · Transport: `A4HK900146` · ISLM scenario: `ZSAPDEV_GENAI_ABAP` (gemini-2.5-flash)
 
-## Objects
+### Objects
 
 | Object | Type | What it does |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Package: `ZSAPDEV_ISLM_GENAI` · Transport: `A4HK900146` · ISLM scenario: `ZSAP
 | `ZCL_SAPDEV_ABAP_AI` | Class | Calls ISLM, parses the answer, runs the checks |
 | `ZDEMO_ISLM_SIMPLE` | Class | The text-only ISLM sample the call pattern was taken from |
 
-## How it works
+### How it works
 
 ```mermaid
 sequenceDiagram
@@ -47,26 +47,26 @@ sequenceDiagram
     R-->>Dev: ALV 1: validation result (F3) -> ALV 2: name/value pairs
 ```
 
-### Inside `validate`
+#### Inside `validate`
 
 ```mermaid
 flowchart TD
-    A[PDF xstring] --> B{PDF empty?}
-    B -- yes --> M[message, stop]
-    B -- no --> C[call_llm]
-    C -- CX_AIC_* --> M
-    C --> D[extract_json: text between the outer braces]
-    D --> E[/ui2/cl_json=>deserialize into ty_github_invoice]
-    E -- parse error --> M
-    E --> F[check_mandatory_elements]
-    F --> G[check_consistency]
-    G --> H[build_fields: name/value pairs]
-    H --> I{missing_fields and messages empty?}
-    I -- yes --> V[is_valid = X]
-    I -- no --> N[is_valid = space]
+    A["PDF xstring"] --> B{"PDF empty?"}
+    B -- yes --> M["add message, stop"]
+    B -- no --> C["call_llm"]
+    C -- "CX_AIC exception" --> M
+    C --> D["extract_json: text between the outer braces"]
+    D --> E["deserialize with /ui2/cl_json into ty_github_invoice"]
+    E -- "parse error" --> M
+    E --> F["check_mandatory_elements"]
+    F --> G["check_consistency"]
+    G --> H["build_fields: name/value pairs"]
+    H --> I{"missing_fields and messages empty?"}
+    I -- yes --> V["is_valid = X"]
+    I -- no --> N["is_valid = space"]
 ```
 
-## Two ways to tell the LLM what to return
+### Two ways to tell the LLM what to return
 
 | | `validate_github_invoice` | `validate_github_invoice_str` |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ flowchart TD
 | Models | Anything that accepts PDFs, incl. Claude | Only models with `response_format` (see below) |
 | Missing value on the PDF | Key can be omitted | Always returned as `''` or `0` |
 
-### Notes on the response format
+#### Notes on the response format
 
 Found by reading the ABAP GenAI SDK (package `SAIC_COMPLETION_API`), not from documentation:
 
@@ -95,7 +95,7 @@ Found by reading the ABAP GenAI SDK (package `SAIC_COMPLETION_API`), not from do
 - Because all fields are required, the LLM cannot leave out a missing value. "Initial" is treated as "missing".
   A tax of `0` and a missing tax cannot be told apart, so tax and balance due are not presence-checked in this mode.
 
-## What is checked
+### What is checked
 
 Mandatory elements (missing ones end up in `missing_fields`):
 supplier name and address, invoice number, invoice date, terms, due date, currency, bill-to name, address and VAT ID,
@@ -105,7 +105,7 @@ Further findings (end up in `messages`, also make the invoice invalid):
 supplier is not GitHub, line amounts do not add up to the subtotal, subtotal + tax is not the total,
 total + applied transactions is not the balance due, due date before invoice date.
 
-## Using it from your own code
+### Using it from your own code
 
 ```abap
 DATA(lo_ai) = CAST zif_sapdev_abap_ai( NEW zcl_sapdev_abap_ai( ) ).
@@ -122,7 +122,7 @@ ENDIF.
 
 `ls_result-fields` holds the same data as name/value pairs (that is what the second ALV shows).
 
-## Good to know
+### Good to know
 
 - The LLM answer is not deterministic. Never treat `is_valid` as the only gate, the master data comparison is still yours.
 - The check of the amounts is done in ABAP, not by the LLM, on purpose.
