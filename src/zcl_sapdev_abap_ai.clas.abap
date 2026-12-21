@@ -140,26 +140,26 @@ CLASS zcl_sapdev_abap_ai IMPLEMENTATION.
     rs_result-is_valid       = xsdbool( rs_result-missing_fields IS INITIAL AND rs_result-messages IS INITIAL ).
   ENDMETHOD.
 
-
   METHOD call_llm.
     " Same ISLM call pattern as in ZDEMO_ISLM_SIMPLE, with the PDF as media message
     DATA lv_system_role TYPE string.
+
     IF iv_use_response_format = abap_true.
       " The structure (keys, types, descriptions) is defined by the JSON schema, the prompt only sets the role
       lv_system_role =
-        `You are an invoice data extraction engine. Read the attached invoice PDF and fill the response ` &&
-        `schema. Never invent values: use an empty string or 0 when a value is not on the document.`.
+        |You are an invoice data extraction engine. Read the attached invoice PDF and fill the response | &&
+        |schema. Never invent values: use an empty string or 0 when a value is not on the document.|.
     ELSE.
       lv_system_role =
-        `You are an invoice data extraction engine. Read the attached invoice PDF and return ONE JSON object ` &&
-        `and nothing else: no markdown, no code fences, no comments. Never invent values: omit a key when the ` &&
-        `value is not on the document. Dates use the format YYYY-MM-DD. Amounts and quantities are plain numbers ` &&
-        `without currency symbols or thousand separators; negative amounts are negative numbers. ` &&
-        `Use exactly these keys: ` &&
-        `supplier_name, supplier_address (one string), invoice_number, invoice_date, terms, due_date, ` &&
-        `currency (ISO code), bill_to_name, bill_to_address (one string), bill_to_vat_id, ` &&
-        `line_items (array of objects with quantity, description, service_period_from, service_period_to, rate, amount), ` &&
-        `subtotal, tax, invoice_total, applied_amount (sum of the applied transactions), balance_due.`.
+        |You are an invoice data extraction engine. Read the attached invoice PDF and return ONE JSON object | &&
+        |and nothing else: no markdown, no code fences, no comments. Never invent values: omit a key when the | &&
+        |value is not on the document. Dates use the format YYYY-MM-DD. Amounts and quantities are plain numbers | &&
+        |without currency symbols or thousand separators; negative amounts are negative numbers. | &&
+        |Use exactly these keys: | &&
+        |supplier_name, supplier_address (one string), invoice_number, invoice_date, terms, due_date, | &&
+        |currency (ISO code), bill_to_name, bill_to_address (one string), bill_to_vat_id, | &&
+        |line_items (array of objects with quantity, description, service_period_from, service_period_to, rate, amount), | &&
+        |subtotal, tax, invoice_total, applied_amount (sum of the applied transactions), balance_due.|.
     ENDIF.
 
     DATA(lo_api) = cl_aic_islm_compl_api_factory=>get( )->create_instance( islm_scenario = gc_islm_scenario ).
@@ -174,7 +174,17 @@ CLASS zcl_sapdev_abap_ai IMPLEMENTATION.
       )->set_media_data( cl_http_utility=>encode_x_base64( iv_pdf )
       )->add_text( `Extract the invoice data from this PDF as specified.` ).
 
-    rv_response = lo_api->execute_for_messages( messages = lo_container )->get_completion( ).
+    DATA(lo_api_result) = lo_api->execute_for_messages( messages = lo_container ).
+
+    rv_response = lo_api_result->get_completion( ).
+
+    DATA(prompt_token_count) = lo_api_result->get_prompt_token_count( ).
+    DATA(answer_token_count) = lo_api_result->get_completion_token_count( ).
+    DATA(total_token_count) = lo_api_result->get_total_token_count( ).
+
+    IF total_token_count <> ( answer_token_count + prompt_token_count ).
+      BREAK-POINT.
+    ENDIF.
   ENDMETHOD.
 
 
