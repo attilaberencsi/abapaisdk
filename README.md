@@ -77,23 +77,14 @@ flowchart TD
 
 #### Notes on the response format
 
-Found by reading the ABAP GenAI SDK (package `SAIC_COMPLETION_API`), not from documentation:
+Found by checking the ABAP GenAI SDK (package `SAIC_COMPLETION_API`), not from docs:
 
 - API: `IF_AIC_COMPLETION_API~DEFINE_RESPONSE_FORMAT( )->JSON_SCHEMA( )->FROM_STRING( schema )`.
   The schema is a string that is syntax checked. There is no ABAP-type overload, `CL_AIC_RESPONSE_FORMAT=>FROM_TYPEDESCR`
   is commented out in the SDK.
-- Model support is in `AIC_MODEL_ID=>SUPPORTS_RESPONSE_FORMAT`: GPT-4.1/4o/5, o-series, Gemini 2.5 Flash/Pro,
-  Mistral medium/small, Cohere Command A. **Not** Anthropic Claude, Gemini 2.0, Titan/Nova/Llama.
-  Unsupported models raise `CX_AIC_APPLICATION` (message `AIC_APPL_ERR` 122). PDF input is a separate flag
-  (`SUPPORTS_MEDIA`).
 - The answer still comes back as a string from `GET_COMPLETION( )`. `GET_RESPONSE_FORMAT_REFUSAL( )` tells you if
   the LLM refused the format.
-- `CL_AIC_JSON_SCHEMA=>CREATE_FROM_TYPEDESCR( )` can derive a schema from an ABAP type, but it returns an internal
-  property/value table (you need your own serializer), has no field descriptions, marks all fields required,
-  always emits `additionalProperties = false` and rejects `D`, `T`, `X` and `XSTRING`. So the schema in
-  `ZCL_SAPDEV_ABAP_AI=>GET_INVOICE_SCHEMA` is hand written, with dates as ISO strings.
-- Because all fields are required, the LLM cannot leave out a missing value. "Initial" is treated as "missing".
-  A tax of `0` and a missing tax cannot be told apart, so tax and balance due are not presence-checked in this mode.
+
 
 ### What is checked
 
@@ -122,11 +113,4 @@ ENDIF.
 
 `ls_result-fields` holds the same data as name/value pairs (that is what the second ALV shows).
 
-### Good to know
 
-- The LLM answer is not deterministic. Never treat `is_valid` as the only gate, the master data comparison is still yours.
-- The check of the amounts is done in ABAP, not by the LLM, on purpose.
-- Switching the scenario to a Claude model breaks the response-format mode, the plain mode keeps working.
-- Not tested yet against a real run: the Gemini backend might reject parts of the hand written schema.
-  If the call fails, look at `GET_INVOICE_SCHEMA` first.
-- Sample input: GitHub invoice `INV154450382` (Copilot Pro).
