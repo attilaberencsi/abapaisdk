@@ -6,7 +6,6 @@ Demo: upload a GitHub invoice PDF in SAP GUI, let a vision capable LLM (via ISLM
 check that all mandatory elements are on the invoice and get the values back as ABAP structures that you can
 compare with master data later.
 
-Package: `ZSAPDEV_ISLM_GENAI` · Transport: `A4HK900146` · ISLM scenario: `ZSAPDEV_GENAI_ABAP` (gemini-2.5-flash)
 
 ### Objects
 
