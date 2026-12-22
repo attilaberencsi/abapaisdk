@@ -15,7 +15,7 @@ Package: `ZSAPDEV_ISLM_GENAI` · Transport: `A4HK900146` · ISLM scenario: `ZSAP
 | `ZSAPDEV_ISLM_VALIDATE_PDF_STR` | Report | File browser, mode selection, shows the results in two ALVs |
 | `ZIF_SAPDEV_ABAP_AI` | Interface | Public API and the result types (`ty_github_invoice`, `ty_validation_result`) |
 | `ZCL_SAPDEV_ABAP_AI` | Class | Calls ISLM, parses the answer, runs the checks |
-| `ZDEMO_ISLM_SIMPLE` | Class | The text-only ISLM sample the call pattern was taken from |
+
 
 ### How it works
 
